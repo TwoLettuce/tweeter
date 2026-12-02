@@ -6,12 +6,14 @@ export interface IFollowDAO {
     alias: string,
     pageSize: number,
     lastFollowee: UserDto | null,
-  ): Promise<[UserDto[], boolean]>;
+  ): Promise<[string[], boolean]>;
   getFollowers(
     alias: string,
     pageSize: number,
     lastFollower: UserDto | null,
-  ): Promise<[UserDto[], boolean]>;
+  ): Promise<[string[], boolean]>;
+  getFollowerAliases(followeeAlias: string): Promise<string[]>;
+  createFollowCounts(alias: string): Promise<void>;
   /** True when followerAlias follows followeeAlias. */
   isFollower(followerAlias: string, followeeAlias: string): Promise<boolean>;
   getFollowerCount(alias: string): Promise<number>;

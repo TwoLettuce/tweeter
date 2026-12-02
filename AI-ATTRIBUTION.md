@@ -236,4 +236,16 @@
 
 - Tool: Codex
 - Task: Remove feed entries authored by a user when their follower unfollows them, using paged queries and retryable batch deletes.
-- Review: TODO
+- Review: Turns out this was not allowed. I gotta revert this one.
+
+## 2026-12-02: tweeter-server/src/model/dao/DATABASE.md, tweeter-server/src/model/dao/follow/DynamoFollowDAO.ts, tweeter-server/src/model/dao/follow/IFollowDAO.ts, tweeter-server/src/model/dao/status/DynamoStatusDAO.ts, tweeter-server/src/model/dao/status/IStatusDAO.ts, tweeter-server/src/model/dao/user/DynamoUserDAO.ts, tweeter-server/src/model/service/FollowService.ts, tweeter-server/src/model/service/StatusService.ts, tweeter-server/src/model/service/UserService.ts, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Refactor DAO boundaries so each DAO only accesses its own tables. Pass follower aliases into status fan-out, return aliases from follow queries for service-level user lookup, and initialize follow counts through the Follow DAO.
+- Review: Manual review. All bogus DAO references removed.
+
+## 2026-12-02: tweeter-server/src/model/dao/DATABASE.md, tweeter-server/src/model/dao/status/DynamoStatusDAO.ts, tweeter-server/src/model/dao/status/IStatusDAO.ts, tweeter-server/src/model/service/FollowService.ts, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Remove feed backfill when a user follows someone and feed cleanup when they unfollow. A user's feed now receives a status only when they follow its author at the time it is posted.
+- Review: Looks good to me!

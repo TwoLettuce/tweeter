@@ -1,6 +1,6 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { UserDto } from "tweeter-shared";
-import { TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
 import { IFollowDAO } from "./IFollowDAO";
 import { ApiError } from "../../../errors/ApiError";
 import {
@@ -16,10 +16,6 @@ interface FollowItem {
   followeeAlias: string;
 }
 
-interface UserItem extends UserDto {
-  passwordHash?: string;
-}
-
 interface FollowCountItem {
   alias: string;
   followerCount: number;
@@ -31,7 +27,7 @@ export class DynamoFollowDAO extends DynamoDAO implements IFollowDAO {
     alias: string,
     pageSizeValue: number,
     lastFollowee: UserDto | null,
-  ): Promise<[UserDto[], boolean]> {
+  ): Promise<[string[], boolean]> {
     const pageSize = requirePageSize(pageSizeValue);
     const result = await this.queryItems<FollowItem>(
       {
@@ -51,18 +47,15 @@ export class DynamoFollowDAO extends DynamoDAO implements IFollowDAO {
       pageSize + 1,
     );
 
-    const relationships = result.items.slice(0, pageSize);
-    const users = await this.getUsersInRelationshipOrder(
-      relationships.map((relationship) => relationship.followeeAlias),
-    );
-    return [users, queryInputHasMore(result, pageSize)];
+    const aliases = result.items.slice(0, pageSize).map(({ followeeAlias }) => followeeAlias);
+    return [aliases, queryInputHasMore(result, pageSize)];
   }
 
   public async getFollowers(
     alias: string,
     pageSizeValue: number,
     lastFollower: UserDto | null,
-  ): Promise<[UserDto[], boolean]> {
+  ): Promise<[string[], boolean]> {
     const pageSize = requirePageSize(pageSizeValue);
     const result = await this.queryItems<FollowItem>(
       {
@@ -82,11 +75,31 @@ export class DynamoFollowDAO extends DynamoDAO implements IFollowDAO {
       pageSize + 1,
     );
 
-    const relationships = result.items.slice(0, pageSize);
-    const users = await this.getUsersInRelationshipOrder(
-      relationships.map((relationship) => relationship.followerAlias),
+    const aliases = result.items.slice(0, pageSize).map(({ followerAlias }) => followerAlias);
+    return [aliases, queryInputHasMore(result, pageSize)];
+  }
+
+  public async getFollowerAliases(followeeAlias: string): Promise<string[]> {
+    const result = await this.queryItems<FollowItem>(
+      {
+        TableName: tables.follows,
+        IndexName: tables.byFolloweeIndex,
+        KeyConditionExpression: "followeeAlias = :alias",
+        ExpressionAttributeValues: { ":alias": followeeAlias },
+        ProjectionExpression: "followerAlias",
+      },
     );
-    return [users, queryInputHasMore(result, pageSize)];
+    return result.items.map(({ followerAlias }) => followerAlias);
+  }
+
+  public async createFollowCounts(alias: string): Promise<void> {
+    await dynamoClient.send(
+      new PutCommand({
+        TableName: tables.followCounts,
+        Item: { alias, followerCount: 0, followeeCount: 0 },
+        ConditionExpression: "attribute_not_exists(alias)",
+      }),
+    );
   }
 
   public async isFollower(
@@ -209,21 +222,4 @@ export class DynamoFollowDAO extends DynamoDAO implements IFollowDAO {
     return [item?.followerCount ?? 0, item?.followeeCount ?? 0];
   }
 
-  private async getUsersInRelationshipOrder(aliases: string[]): Promise<UserDto[]> {
-    if (aliases.length === 0) return [];
-    const users = await this.batchGetItems<UserItem>(
-      tables.users,
-      aliases.map((alias) => ({ alias })),
-    );
-    const usersByAlias = new Map(users.map((user) => [user.alias, user]));
-    return aliases
-      .map((alias) => usersByAlias.get(alias))
-      .filter((user): user is UserItem => user !== undefined)
-      .map(({ firstName, lastName, alias, imageUrl }) => ({
-        firstName,
-        lastName,
-        alias,
-        imageUrl,
-      }));
-  }
 }

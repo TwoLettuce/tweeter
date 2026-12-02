@@ -1,6 +1,6 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { CredentialsDto, UserDto } from "tweeter-shared";
-import { TransactWriteCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import { IUserDAO } from "./IUserDAO";
 import { ApiError } from "../../../errors/ApiError";
 import { IPasswordEncryptor } from "./IPasswordEncryptor";
@@ -36,27 +36,14 @@ export class DynamoUserDAO extends DynamoDAO implements IUserDAO {
     };
     try {
       await dynamoClient.send(
-        new TransactWriteCommand({
-          TransactItems: [
-            {
-              Put: {
-                TableName: tables.users,
-                Item: user,
-                ConditionExpression: "attribute_not_exists(alias)",
-              },
-            },
-            {
-              Put: {
-                TableName: tables.followCounts,
-                Item: { alias, followerCount: 0, followeeCount: 0 },
-                ConditionExpression: "attribute_not_exists(alias)",
-              },
-            },
-          ],
+        new PutCommand({
+          TableName: tables.users,
+          Item: user,
+          ConditionExpression: "attribute_not_exists(alias)",
         }),
       );
     } catch (error) {
-      if ((error as { name: string }).name === "TransactionCanceledException") {
+      if ((error as { name: string }).name === "ConditionalCheckFailedException") {
         if (await this.getUser(alias))
           throw new ApiError("ALIAS_TAKEN");
       }

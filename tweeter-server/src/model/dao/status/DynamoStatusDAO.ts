@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { createHash } from "node:crypto";
 import { StatusDto } from "tweeter-shared";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import { IStatusDAO } from "./IStatusDAO";
 import { ApiError } from "../../../errors/ApiError";
 import {
@@ -53,89 +53,17 @@ export class DynamoStatusDAO extends DynamoDAO implements IStatusDAO {
     await this.createStatus(status);
   }
 
-  public async postToFeeds(status: StatusDto): Promise<void> {
-    const queryInput = {
-      TableName: tables.follows,
-      IndexName: tables.byFolloweeIndex,
-      KeyConditionExpression: "followeeAlias = :alias",
-      ExpressionAttributeValues: { ":alias": status.user.alias },
-      ProjectionExpression: "followerAlias",
-      Limit: 100,
-    };
-
-    let lastKey: Record<string, unknown> | undefined;
-    do {
-      const result = await dynamoClient.send(
-        new QueryCommand({ ...queryInput, ExclusiveStartKey: lastKey }),
-      );
-      const followers = result.Items ?? [];
-      await this.batchPutItems(
-        tables.feeds,
-        followers.map(({ followerAlias }) => ({
-          ...this.toItem(status),
-          recipientAlias: followerAlias,
-        })),
-      );
-      lastKey = result.LastEvaluatedKey;
-    } while (lastKey);
-  }
-
-  public async backfillFeed(
-    followerAlias: string,
-    followeeAlias: string,
+  public async postToFeeds(
+    status: StatusDto,
+    followerAliases: string[],
   ): Promise<void> {
-    let lastKey: Record<string, unknown> | undefined;
-    do {
-      const result = await this.queryItems<StatusItem>(
-        {
-          TableName: tables.statuses,
-          KeyConditionExpression: "authorAlias = :alias",
-          ExpressionAttributeValues: { ":alias": followeeAlias },
-          ConsistentRead: true,
-          ...(lastKey ? { ExclusiveStartKey: lastKey } : {}),
-        },
-        100,
-      );
-      await this.batchPutItems(
-        tables.feeds,
-        result.items.map((status) => ({
-          ...status,
-          recipientAlias: followerAlias,
-        })),
-      );
-      lastKey = result.lastEvaluatedKey;
-    } while (lastKey);
-  }
-
-  public async removeFromFeed(
-    followerAlias: string,
-    followeeAlias: string,
-  ): Promise<void> {
-    let lastKey: Record<string, unknown> | undefined;
-    do {
-      const result = await this.queryItems<StatusItem>(
-        {
-          TableName: tables.feeds,
-          KeyConditionExpression: "recipientAlias = :recipientAlias",
-          FilterExpression: "authorAlias = :authorAlias",
-          ExpressionAttributeValues: {
-            ":recipientAlias": followerAlias,
-            ":authorAlias": followeeAlias,
-          },
-          ConsistentRead: true,
-          ...(lastKey ? { ExclusiveStartKey: lastKey } : {}),
-        },
-        100,
-      );
-      await this.batchDeleteItems(
-        tables.feeds,
-        result.items.map((status) => ({
-          recipientAlias: followerAlias,
-          statusKey: status.statusKey,
-        })),
-      );
-      lastKey = result.lastEvaluatedKey;
-    } while (lastKey);
+    await this.batchPutItems(
+      tables.feeds,
+      followerAliases.map((followerAlias) => ({
+        ...this.toItem(status),
+        recipientAlias: followerAlias,
+      })),
+    );
   }
 
   public async getFeed(

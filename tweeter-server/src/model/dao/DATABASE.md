@@ -97,7 +97,7 @@ Each status is stored as an individual item. Query `Statuses` by `authorAlias`, 
 
 When a user posts, query their followers and write one `Feeds` item per follower. Then `getFeed` queries by `recipientAlias` in descending `statusKey` order and returns a page. This makes feed reads a single-partition query rather than a runtime merge across followed users. Store enough data in each entry to return a `StatusDto` without querying every followed user's story. The denormalized author snapshot can be stale if profile data changes; stable image URLs and fetching current profiles during response assembly are alternatives if that matters.
 
-Feed fan-out can require many writes for an account with many followers. Design `postToFeeds` to batch writes and handle partial failures or retries; DynamoDB batch writes can leave unprocessed items that must be retried. When a follow is created, query every existing status from the followee's `Statuses` partition and write it to the new follower's `Feeds` partition. Use the same `statusKey` so the operation is idempotent and duplicate follow requests can safely repeat the backfill. When the follow is removed, query the follower's `Feeds` partition for entries authored by the unfollowed user and batch-delete their keys. Repeating that cleanup is safe if a prior request failed after deleting the relationship.
+Feed fan-out can require many writes for an account with many followers. When a status is posted, `postToFeeds` writes it for the users following its author at that time. Following a user does not add their existing statuses to a feed, and unfollowing does not remove statuses already in a feed.
 
 ## Paging and DAO mapping
 
@@ -109,16 +109,19 @@ The relevant DAO methods map to these key queries:
 | `IAuthDAO.createAuth(alias)`                                     | Put `Auth` item with new token, creation timestamp, initial `lastActivityAt`, and five-minute `expiresAt`.                     |
 | `IAuthDAO.deleteAuth(token)`                                     | Delete `Auth` item by `token`.                                                                                                 |
 | `IUserDAO.getUser(alias)`                                        | Get `Users` item by `alias`, excluding credential fields.                                                                      |
+| `IUserDAO.createUser(...)`                                       | Put a `Users` item by `alias`. The service separately initializes its follow counts through `IFollowDAO`.                      |
 | `IUserDAO.getUserWithPassword(alias)`                            | Get `Users` item by `alias` and return credentials for verification.                                                           |
-| `IFollowDAO.getFollowees(alias, ...)`                            | Query `Follows` by `followerAlias`.                                                                                            |
-| `IFollowDAO.getFollowers(alias, ...)`                            | Query `ByFollowee` by `followeeAlias`.                                                                                         |
+| `IFollowDAO.getFollowees(alias, ...)`                            | Query `Follows` by `followerAlias` and return followee aliases.                                                                |
+| `IFollowDAO.getFollowers(alias, ...)`                            | Query `ByFollowee` by `followeeAlias` and return follower aliases.                                                             |
+| `IFollowDAO.getFollowerAliases(alias)`                           | Query `ByFollowee` by `followeeAlias` and return every follower alias for feed fan-out.                                        |
+| `IFollowDAO.createFollowCounts(alias)`                           | Create the user's initial `FollowCounts` item.                                                                                 |
 | `IFollowDAO.isFollower(followerAlias, followeeAlias)`            | Get `Follows` item by both key values.                                                                                         |
 | `IFollowDAO.getFollowerCount(alias)` / `getFolloweeCount(alias)` | Get the user's `FollowCounts` item and return the corresponding counter.                                                       |
 | `IFollowDAO.follow` / `unfollow`                                 | Transactionally put/delete the relationship and update both affected users' counters; return the target user's updated counts. |
 | `IStatusDAO.getStory(alias, ...)`                                | Query `Statuses` by `authorAlias`.                                                                                             |
 | `IStatusDAO.getFeed(alias, ...)`                                 | Query `Feeds` by `recipientAlias`.                                                                                             |
 | `IStatusDAO.postToStory` / `createStatus`                        | Write the canonical status in `Statuses`; `postToStory` delegates to `createStatus`.                                           |
-| `IStatusDAO.postToFeeds(status)`                                 | Fan out a feed entry to the author's followers.                                                                                |
+| `IStatusDAO.postToFeeds(status, followerAliases)`                | Fan out a feed entry to the supplied follower aliases at post time.                                                             |
 | `IUserImageDAO.putUserImage(...)`                                | Decode the supplied image and put the object in S3.                                                                            |
 | `IUserImageDAO.getUserImage(alias)`                              | Get the S3 object if the application needs image bytes; otherwise return/use the stored image URL.                             |
 

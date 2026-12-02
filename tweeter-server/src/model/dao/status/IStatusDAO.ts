@@ -1,9 +1,8 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { StatusDto } from "tweeter-shared";
 
 export interface IStatusDAO {
-  postToFeeds(status: StatusDto): Promise<void>;
-  backfillFeed(followerAlias: string, followeeAlias: string): Promise<void>;
-  removeFromFeed(followerAlias: string, followeeAlias: string): Promise<void>;
+  postToFeeds(status: StatusDto, followerAliases: string[]): Promise<void>;
   postToStory(status: StatusDto): Promise<void>;
   createStatus(status: StatusDto): Promise<void>;
   getFeed(
