@@ -249,3 +249,15 @@
 - Tool: Codex
 - Task: Remove feed backfill when a user follows someone and feed cleanup when they unfollow. A user's feed now receives a status only when they follow its author at the time it is posted.
 - Review: Looks good to me!
+
+## 2026-12-03: tweeter-server/template.yaml, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Add two standard SQS queues to the SAM template: one for posted statuses and one for feed fan-out tasks.
+- Review: The build failed because it added unrecognized fields to the object definition in the template.
+
+## 2026-12-03: tweeter-server/template.yaml, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Match the SQS queue definitions to the commented template example by removing the unrecognized `FifoQueue` properties.
+- Review: This build succeeded, the queues are visible in AWS SQS Console.
