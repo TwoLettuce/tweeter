@@ -24,6 +24,8 @@ Globals:
         BY_FOLLOWEE_INDEX: ByFollowee
         USER_IMAGES_BUCKET: !Ref userImagesBucket
         USER_IMAGE_BASE_URL: !Sub "https://${userImagesDistribution.DomainName}"
+        STATUS_POSTS_QUEUE_URL: !Ref statusPostsQueue
+        FEED_FANOUT_TASKS_QUEUE_URL: !Ref feedFanoutTasksQueue
 
 #
 # Reusable blocks of configuration. These are referenced throughout the template to avoid duplication.
@@ -501,9 +503,6 @@ Resources:
       FunctionName: postStatus
       Handler: src/handlers/status/PostStatusHandler.postStatusHandler
       Policies: *commonPolicies
-      Environment:
-        Variables:
-          STATUS_POSTS_QUEUE_URL: !Ref statusPostsQueue
       Events:
         PostStatusApi:
           Type: Api

@@ -261,3 +261,15 @@
 - Tool: Codex
 - Task: Match the SQS queue definitions to the commented template example by removing the unrecognized `FifoQueue` properties.
 - Review: This build succeeded, the queues are visible in AWS SQS Console.
+
+## 2026-12-03: tweeter-server/package.json, tweeter-server/package-lock.json, tweeter-server/src/model/dao/DATABASE.md, tweeter-server/src/model/service/StatusService.ts, tweeter-server/template.yaml, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Change status posting to save the status story and enqueue the status with its author alias in `StatusPostsQueue`, instead of directly updating feeds. Configure the `postStatus` Lambda with the queue URL and add the AWS SDK SQS client dependency.
+- Review: Manually reviewed, directly accessing the SQS Client from the service class seems like an incapsulation problem/SRP.
+
+## 2026-12-03: tweeter-server/src/model/queue/QueueProvider.ts (new file), tweeter-server/src/model/service/StatusService.ts, tweeter-server/template.yaml, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Refactor SQS sends into `QueueProvider` with `queuePostUpdateFeeds` for status updates and `queueFeedFanoutTask` for feed fan-out tasks. Configure both queue URLs in the Lambda environment.
+- Review: After manual review, looks good.
