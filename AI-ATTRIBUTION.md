@@ -273,3 +273,15 @@
 - Tool: Codex
 - Task: Refactor SQS sends into `QueueProvider` with `queuePostUpdateFeeds` for status updates and `queueFeedFanoutTask` for feed fan-out tasks. Configure both queue URLs in the Lambda environment.
 - Review: After manual review, looks good.
+
+## 2026-12-03: tweeter-server/src/handlers/feeds/UpdateFeedsHandler.ts (new file), tweeter-server/src/model/dao/DATABASE.md, tweeter-server/src/model/service/FeedService.ts (new file), tweeter-server/template.yaml, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Add an SQS-triggered handler and FeedService to read posted statuses, fetch their authors' followers, and queue fan-out tasks containing no more than 200 follower aliases each.
+- Review: Manually reviewed, looks good. Hooked up to the queue.
+
+## 2026-12-03: tweeter-server/src/handlers/feeds/UpdateFeedsHandler.ts -> tweeter-server/src/handlers/feeds/PostUpdateFeedMessagesHandler.ts (renamed), tweeter-server/template.yaml, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Rename the feed update SQS handler to `PostUpdateFeedMessagesHandler` and update its exported handler name and SAM reference.
+- Review: Reviewed. I changed some additional names so that it matched the specification more and I don't get confused.

@@ -547,11 +547,27 @@ Resources:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: StatusPostsQueue
+      VisibilityTimeout: 720
 
   feedFanoutTasksQueue:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: FeedFanoutTasksQueue
+
+  postUpdateFeedMessages:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: postUpdateFeedMessages
+      Handler: src/handlers/feeds/PostUpdateFeedMessagesHandler.postUpdateFeedMessagesHandler
+      Policies: *commonPolicies
+      Timeout: 120
+      Events:
+        StatusPostsQueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt statusPostsQueue.Arn
+            BatchSize: 1
+            Enabled: true
 
   #
   # SQS Queue Lambda Functions  (This will become relevant in Milestone 4. For M3, leave this section commented out.)

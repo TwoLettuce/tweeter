@@ -82,7 +82,7 @@ Initialize both counters to zero when creating a user. `getFollowerCount` and `g
 
 Each status is stored as an individual item. Query `Statuses` by `authorAlias`, in descending `statusKey` order, to implement `getStory`. The implementation derives `statusId` from the author alias, timestamp, and post text so the current `StatusDto` cursor can reconstruct the complete key. This distinguishes different posts with the same timestamp; an identical author, timestamp, and post is treated as the same status on retry. Format the timestamp consistently so string sort order matches chronological order.
 
-`createStatus` writes the canonical status item, and `postToStory` delegates to it. `StatusService.postStatus` writes the story and sends the status plus its author alias to `StatusPostsQueue` for asynchronous feed processing.
+`createStatus` writes the canonical status item, and `postToStory` delegates to it. `StatusService.postStatus` writes the story and sends the status plus its author alias to `StatusPostsQueue`. `FeedService` gets the author's followers and sends `FeedFanoutTasksQueue` tasks containing up to 200 follower aliases each.
 
 ### `Feeds`
 
