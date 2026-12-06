@@ -290,10 +290,10 @@
 
 - Tool: Codex
 - Task: Add a `FeedFanoutTasksQueue` Lambda handler that calls FeedService to batch-write each status to the feeds of its task's follower aliases.
-- Review: TODO
+- Review: Need to push to main to see if it works
 
 ## 2026-12-03: tweeter-server/src/model/dao/factory/AwsDAOFactory.ts, tweeter-server/src/model/dao/factory/IDAOFactory.ts, tweeter-server/src/model/dao/queue/QueueDAO.ts (new file), tweeter-server/src/model/dao/queue/SqsQueueDAO.ts (new file), tweeter-server/src/model/queue/QueueProvider.ts (deleted), tweeter-server/src/model/service/FeedService.ts, tweeter-server/src/model/service/StatusService.ts, AI-ATTRIBUTION.md
 
 - Tool: Codex
 - Task: Replace QueueProvider with the SqsQueueDAO implementation and QueueDAO interface, and have AwsDAOFactory construct and provide the queue DAO to services.
-- Review: TODO
+- Review: Works with testing, now for real tests to come in!
