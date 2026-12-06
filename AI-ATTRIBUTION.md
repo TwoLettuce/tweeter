@@ -297,3 +297,21 @@
 - Tool: Codex
 - Task: Replace QueueProvider with the SqsQueueDAO implementation and QueueDAO interface, and have AwsDAOFactory construct and provide the queue DAO to services.
 - Review: Works with testing, now for real tests to come in!
+
+## 2026-12-05: tweeter-server/src/testing-script/BatchLoadScript.ts (new file)
+
+- Tool: Codex
+- Task: Create a TypeScript performance seeding script that batch-writes test users, follow-count records, and follow relationships, then reports timing and progress.
+- Review: Had to add the initial followee to the db myself, running it.
+
+## 2026-12-05: tweeter-server/tsconfig.json, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Configure the server TypeScript compiler to load the installed Node.js type definitions so server and testing-script references such as `process`, `Buffer`, and `node:crypto` compile.
+- Review: full-deploy works now!
+
+## 2026-12-05: tweeter-server/src/testing-script/BatchLoadScript.ts, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Retry transient DynamoDB throughput throttling with backoff and log a reusable run ID so partially completed load-test batches can be resumed.
+- Review: Turns out the real problem was that I forgot to change the WCU and RCU capacities on one of my tables. Not currently functioning entirely properly.
