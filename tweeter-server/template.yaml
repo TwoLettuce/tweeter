@@ -553,6 +553,7 @@ Resources:
     Type: AWS::SQS::Queue
     Properties:
       QueueName: FeedFanoutTasksQueue
+      VisibilityTimeout: 720
 
   postUpdateFeedMessages:
     Type: AWS::Serverless::Function
@@ -566,6 +567,21 @@ Resources:
           Type: SQS
           Properties:
             Queue: !GetAtt statusPostsQueue.Arn
+            BatchSize: 1
+            Enabled: true
+
+  feedFanoutTasks:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: feedFanoutTasks
+      Handler: src/handlers/feeds/FeedFanoutTasksHandler.feedFanoutTasksHandler
+      Policies: *commonPolicies
+      Timeout: 120
+      Events:
+        FeedFanoutTasksQueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt feedFanoutTasksQueue.Arn
             BatchSize: 1
             Enabled: true
 

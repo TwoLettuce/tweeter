@@ -1,8 +1,9 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import { SendMessageCommand, SQSClient } from "@aws-sdk/client-sqs";
 import { StatusDto } from "tweeter-shared";
+import { QueueDAO } from "./QueueDAO";
 
-export class QueueProvider {
+export class SqsQueueDAO implements QueueDAO {
   private static readonly sqsClient = new SQSClient({});
 
   public async queuePostUpdateFeeds(
@@ -31,7 +32,7 @@ export class QueueProvider {
       throw new Error(`${queueUrlVariable} is not configured`);
     }
 
-    await QueueProvider.sqsClient.send(
+    await SqsQueueDAO.sqsClient.send(
       new SendMessageCommand({
         QueueUrl: queueUrl,
         MessageBody: JSON.stringify(message),

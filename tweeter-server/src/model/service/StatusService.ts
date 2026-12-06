@@ -3,20 +3,20 @@ import { StatusDto } from "tweeter-shared";
 import { Service } from "./Service";
 import { IStatusDAO } from "../dao/status/IStatusDAO";
 import { IDAOFactory } from "../dao/factory/IDAOFactory";
-import { QueueProvider } from "../queue/QueueProvider";
+import { QueueDAO } from "../dao/queue/QueueDAO";
 
 export class StatusService extends Service {
   private statusDAO: IStatusDAO;
-  private queueProvider: QueueProvider;
+  private queueDAO: QueueDAO;
   public constructor(factory: IDAOFactory) {
     super(factory);
     this.statusDAO = factory.getStatusDAO();
-    this.queueProvider = new QueueProvider();
+    this.queueDAO = factory.getQueueDAO();
   }
   public async postStatus(token: string, newStatus: StatusDto): Promise<void> {
     await this.authenticate(token);
     await this.statusDAO.postToStory(newStatus);
-    await this.queueProvider.queuePostUpdateFeeds(
+    await this.queueDAO.queuePostUpdateFeeds(
       newStatus,
       newStatus.user.alias,
     );

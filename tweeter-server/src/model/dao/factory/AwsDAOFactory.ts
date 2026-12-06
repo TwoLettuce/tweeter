@@ -12,6 +12,8 @@ import { DynamoUserDAO } from "../user/DynamoUserDAO";
 import { S3UserImageDAO } from "../s3/S3UserImageDAO";
 import { IPasswordEncryptor } from "../user/IPasswordEncryptor";
 import { BcryptPasswordEncryptor } from "../user/BcryptPasswordEncryptor";
+import { QueueDAO } from "../queue/QueueDAO";
+import { SqsQueueDAO } from "../queue/SqsQueueDAO";
 
 export class AwsDAOFactory implements IDAOFactory {
   private readonly passwordEncryptor: IPasswordEncryptor = new BcryptPasswordEncryptor();
@@ -19,6 +21,7 @@ export class AwsDAOFactory implements IDAOFactory {
   private readonly authDAO: IAuthDAO = new DynamoAuthDAO();
   private readonly followDAO: IFollowDAO = new DynamoFollowDAO();
   private readonly statusDAO: IStatusDAO = new DynamoStatusDAO();
+  private readonly queueDAO: QueueDAO = new SqsQueueDAO();
   private readonly userImageDAO: IUserImageDAO = new S3UserImageDAO();
 
   getPasswordEncryptor(): IPasswordEncryptor { return this.passwordEncryptor; }
@@ -27,5 +30,6 @@ export class AwsDAOFactory implements IDAOFactory {
   getAuthDAO(): IAuthDAO { return this.authDAO; }
   getFollowDAO(): IFollowDAO { return this.followDAO; }
   getStatusDAO(): IStatusDAO { return this.statusDAO; }
+  getQueueDAO(): QueueDAO { return this.queueDAO; }
   getUserImageDAO(): IUserImageDAO { return this.userImageDAO; }
 }
