@@ -321,3 +321,27 @@
 - Tool: Codex
 - Task: Document how to build and run the DynamoDB test-data script, including required AWS setup and write-capacity guidance.
 - Review: something needed to be edited to be better so I did that but the instructions are good!
+
+## 2026-12-07: tweeter-web/src/net/ClientCommunicator.ts, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Show the expired-session message when an authenticated request receives HTTP 401, including when the response body cannot be parsed.
+- Review: TODO
+
+## 2026-12-07: tweeter-web/package.json, tweeter-server/package.json, README.md, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Disable the legacy automated Jest tests and keep the database load-data script available through an explicit npm command.
+- Review: TODO
+
+## 2026-12-07: tweeter-server/src/handlers/withApiErrorHandling.ts, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Return structured API errors directly from Lambda handlers so API Gateway cannot obscure error codes such as SESSION_EXPIRED.
+- Review: TODO
+
+## 2026-12-07: tweeter-web/package.json, README.md, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Restore the existing Jest test discovery and add an integration-test npm script that selects the integration Jest project.
+- Review: TODO

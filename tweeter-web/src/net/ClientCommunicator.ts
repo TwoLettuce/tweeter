@@ -69,6 +69,9 @@ export class ClientCommunicator {
     try {
       response = await resp.json();
     } catch {
+      if (!resp.ok && resp.status === 401 && !isAuthenticationEndpoint(endpoint)) {
+        throw new ApiClientError("SESSION_EXPIRED");
+      }
       throw new ApiClientError(
         resp.ok ? "INVALID_RESPONSE" : "INTERNAL_ERROR",
       );
@@ -77,6 +80,9 @@ export class ClientCommunicator {
     if (!resp.ok) {
       if (isApiErrorResponse(response)) {
         throw new ApiClientError(response.code);
+      }
+      if (resp.status === 401 && !isAuthenticationEndpoint(endpoint)) {
+        throw new ApiClientError("SESSION_EXPIRED");
       }
       throw new ApiClientError("INTERNAL_ERROR");
     }
@@ -87,6 +93,10 @@ export class ClientCommunicator {
 
   private getUrl(endpoint: string): string {
     return this.SERVER_URL + endpoint;
+  }
+
+  private isAuthenticationEndpoint(endpoint: string): boolean {
+    return endpoint === "/login" || endpoint === "/register";
   }
 
   private getParams(

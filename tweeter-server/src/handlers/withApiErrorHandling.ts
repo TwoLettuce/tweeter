@@ -4,7 +4,7 @@ import { ApiError } from "../errors/ApiError";
 
 export function withApiErrorHandling<Request, Response>(
   handler: (request: Request) => Promise<Response>,
-): (request: Request) => Promise<Response> {
+): (request: Request) => Promise<Response | ApiErrorResponse> {
   return async (request) => {
     try {
       return await handler(request);
@@ -19,7 +19,7 @@ export function withApiErrorHandling<Request, Response>(
         message: apiError.message,
       };
 
-      throw new Error(JSON.stringify(errorResponse));
+      return errorResponse;
     }
   };
 }

@@ -27,6 +27,8 @@ Run the project by running 'npm start' from within the 'tweeter-web' folder.
 
 ## Testing
 
+Run all configured Jest suites with `npm test` from `tweeter-web`, or run only the integration project with `npm run integration-test`. The database load-data script is a separate explicit command that writes to AWS.
+
 ### Create test users and followers
 
 The server includes a DynamoDB load-data script at `tweeter-server/src/testing-script/BatchLoadScript.ts`. By default, it creates 10,000 test users, their follow-count records, and follows to `@Daisy`.
@@ -48,11 +50,10 @@ Before running it:
    npm run build
    ```
 
-1. Run the compiled script from `tweeter-server`:
+1. From `tweeter-server`, run the compiled script:
 
    ```sh
-   cd tweeter-server
-   node dist/src/testing-script/BatchLoadScript.js
+   npm run load-test
    ```
 
 The script prints a run ID and progress. Save the run ID if you need to resume a partially completed run; set `LOAD_TEST_RUN_ID` to that same value before rerunning so it uses the same aliases. The default password for generated users is `password`.

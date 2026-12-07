@@ -6,7 +6,8 @@
   "scripts": {
     "build": "npm run compile",
     "compile": "npm run clean && tsc",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist",
+    "load-test": "node dist/src/testing-script/BatchLoadScript.js"
   },
   "keywords": [],
   "author": "",
