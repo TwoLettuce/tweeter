@@ -315,3 +315,9 @@
 - Tool: Codex
 - Task: Retry transient DynamoDB throughput throttling with backoff and log a reusable run ID so partially completed load-test batches can be resumed.
 - Review: Turns out the real problem was that I forgot to change the WCU and RCU capacities on one of my tables. Not currently functioning entirely properly.
+
+## 2026-12-07: README.md, AI-ATTRIBUTION.md
+
+- Tool: Codex
+- Task: Document how to build and run the DynamoDB test-data script, including required AWS setup and write-capacity guidance.
+- Review: something needed to be edited to be better so I did that but the instructions are good!
