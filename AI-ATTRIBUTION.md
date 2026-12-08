@@ -326,22 +326,28 @@
 
 - Tool: Codex
 - Task: Show the expired-session message when an authenticated request receives HTTP 401, including when the response body cannot be parsed.
-- Review: TODO
+- Review: did not work. Getting the AI to fix it.
 
 ## 2026-12-07: tweeter-web/package.json, tweeter-server/package.json, README.md, AI-ATTRIBUTION.md
 
 - Tool: Codex
 - Task: Disable the legacy automated Jest tests and keep the database load-data script available through an explicit npm command.
-- Review: TODO
+- Review: had to revert this one
 
 ## 2026-12-07: tweeter-server/src/handlers/withApiErrorHandling.ts, AI-ATTRIBUTION.md
 
 - Tool: Codex
 - Task: Return structured API errors directly from Lambda handlers so API Gateway cannot obscure error codes such as SESSION_EXPIRED.
-- Review: TODO
+- Review: Actually works this time
 
 ## 2026-12-07: tweeter-web/package.json, README.md, AI-ATTRIBUTION.md
 
 - Tool: Codex
 - Task: Restore the existing Jest test discovery and add an integration-test npm script that selects the integration Jest project.
-- Review: TODO
+- Review: looks good
+
+## 2026-12-07: tweeter-web/test/net/PostStatusIntegration.test.ts (new file)
+
+- Tool: Codex
+- Task: Add an integration test that logs in an existing user, posts a status through PostStatusPresenter, verifies the success message, and checks the status details in the user's story.
+- Review: the test wasn't great and didn't compile so I had to fix some things.
